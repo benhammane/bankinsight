@@ -1,0 +1,47 @@
+# ============================================================================
+# BankInsight — .gitignore
+# ============================================================================
+
+# --- Secrets / configuration ---
+.env
+
+# --- Base vectorielle locale (régénérable) ---
+chroma_db/
+
+# --- Environnements virtuels ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# --- Cache des modèles sentence-transformers ---
+.cache/
+models_cache/
+
+# --- Tests / couverture ---
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Streamlit ---
+.streamlit/secrets.toml
+
+# --- Outillage local ---
+.claude/
