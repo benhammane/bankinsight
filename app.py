@@ -7,7 +7,7 @@ les modules du package `src` à l'interface utilisateur.
 Trois pages :
   1. Upload & ingestion   : dépôt de fichiers, indexation, réinitialisation
   2. Chat conversationnel : questions/réponses RAG en streaming + sources citées
-  3. Détection d'anomalies : analyse statistique + explication LLM + graphique
+  3. Détection d'anomalies : analyse statistique + explication par templates + graphique
 
 Lancement : `streamlit run app.py`
 """
@@ -264,7 +264,7 @@ def page_anomalies() -> None:
 
     st.caption(
         "Analyse statistique des montants et fréquences, avec explication en "
-        "langage naturel par le LLM pour chaque anomalie détectée."
+        "langage naturel par templates pour chaque anomalie détectée."
     )
 
     # Import local : le module d'anomalies charge numpy/plotly à la demande.
@@ -305,7 +305,7 @@ def page_anomalies() -> None:
         hide_index=True,
     )
 
-    # --- Explication LLM ---
+    # --- Explication par templates ---
     st.subheader("🧠 Explications de l'assistant")
     if st.button("Générer les explications", type="primary"):
         try:
