@@ -21,7 +21,6 @@ import pandas as pd
 import streamlit as st
 
 from src.ingestion import decouper_documents, ingerer_fichier
-from src.llm_client import decrire_configuration
 
 # ---------------------------------------------------------------------------
 # Configuration générale de la page
@@ -215,12 +214,8 @@ def _traiter_question(question: str) -> None:
     with st.chat_message("user"):
         st.markdown(question)
 
-    # 2) Construit la chaîne RAG (gère l'absence de clé API proprement).
-    try:
-        chaine = ChaineRAG(get_gestionnaire(), k=4)
-    except Exception as exc:
-        st.error(f"Configuration LLM invalide : {exc}")
-        return
+    # 2) Construit la chaîne RAG (templates, sans clé API ni coût).
+    chaine = ChaineRAG(get_gestionnaire(), transactions=st.session_state["transactions"], k=4)
 
     # 3) Retrieval : on récupère les sources AVANT de streamer la réponse.
     documents = chaine.recuperer(question)
@@ -337,8 +332,8 @@ def main() -> None:
             label_visibility="collapsed",
         )
         st.divider()
-        st.caption("**LLM actif**")
-        st.code(decrire_configuration(), language="text")
+        st.caption("**Mode**")
+        st.code("démo · 100% gratuit (templates, sans API)", language="text")
         st.caption(f"Chunks indexés : {st.session_state['nb_documents']}")
 
     if page.startswith("📥"):

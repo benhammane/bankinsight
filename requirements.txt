@@ -1,28 +1,23 @@
 # ============================================================================
 # BankInsight — Dépendances Python (Python 3.11)
 # ============================================================================
-# Toutes les versions sont épinglées sur des releases mainstream stables 2026
-# afin de garantir un déploiement reproductible (Streamlit Cloud notamment).
+# Mode démo 100% gratuit : aucune dépendance LLM, aucune clé API requise.
+# Toutes les versions sont épinglées afin de garantir un déploiement
+# reproductible (Streamlit Cloud notamment).
 
 # --- Interface ---
 streamlit==1.37.1              # Interface web interactive (upload, chat, dashboard)
 
-# --- Orchestration RAG ---
-langchain==0.2.16             # Framework d'orchestration RAG (chaînes, prompts)
-langchain-community==0.2.16   # Intégrations communautaires (loaders, vectorstores)
-langchain-anthropic==0.1.23   # Connecteur LangChain <-> Claude
-langchain-openai==0.1.23      # Connecteur LangChain <-> OpenAI (fallback)
-langchain-chroma==0.1.4       # Intégration ChromaDB pour LangChain
+# --- RAG (retrieval uniquement, pas de génération LLM) ---
+langchain-core==0.2.43         # Types de base (Document, Embeddings)
+langchain-text-splitters==0.2.4 # Découpage des documents en chunks
+langchain-chroma==0.1.4        # Intégration ChromaDB
 
 # --- Base vectorielle ---
 chromadb==0.5.3               # Base vectorielle locale (persistée sur disque)
 
 # --- Embeddings (local, gratuit) ---
 sentence-transformers==3.0.1  # Modèle all-MiniLM-L6-v2 exécuté en local
-
-# --- LLM (API) ---
-anthropic==0.34.2            # SDK officiel Claude
-openai==1.43.0               # SDK officiel OpenAI (fallback)
 
 # --- Ingestion de documents ---
 pypdf==4.3.1                 # Extraction de texte depuis les relevés PDF
@@ -34,9 +29,6 @@ plotly==5.23.0               # Graphiques interactifs (timeline des anomalies)
 
 # --- Analyse statistique ---
 numpy==1.26.4                # Calculs statistiques (z-score, écarts-types)
-
-# --- Configuration ---
-python-dotenv==1.0.1         # Chargement des variables d'environnement (.env)
 
 # --- Génération des données d'exemple ---
 reportlab==4.2.2             # Génération du relevé bancaire PDF fictif

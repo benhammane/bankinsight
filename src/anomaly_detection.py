@@ -2,16 +2,17 @@
 Module de détection d'anomalies sur les transactions.
 
 Rôle : identifier les transactions "hors norme" par une analyse statistique,
-puis demander au LLM d'expliquer EN LANGAGE NATUREL pourquoi chaque anomalie
-détectée est suspecte.
+puis traduire EN LANGAGE NATUREL pourquoi chaque anomalie détectée est
+suspecte — via des templates déterministes, sans appel LLM (mode démo,
+100% gratuit).
 
 Trois familles de signaux sont combinées :
   1. Montant   : z-score élevé (montant très éloigné de la moyenne des dépenses)
   2. Horaire   : opération à une heure inhabituelle (nuit, ex : 2h-5h du matin)
   3. Bénéficiaire : virement vers un IBAN externe (destinataire renseigné)
 
-La partie statistique est déterministe et explicable ; le LLM n'intervient que
-pour verbaliser le risque, jamais pour décider ce qui est une anomalie.
+La détection est entièrement statistique et explicable ; les explications sont
+générées à partir du motif technique déjà calculé (`raison`), jamais inventées.
 """
 
 from __future__ import annotations
@@ -155,49 +156,37 @@ def construire_graphique(df: pd.DataFrame) -> go.Figure:
 
 
 # ---------------------------------------------------------------------------
-# Explication en langage naturel par le LLM
+# Explication en langage naturel (templates, sans LLM)
 # ---------------------------------------------------------------------------
-PROMPT_SYSTEME_ANOMALIE = """Tu es un analyste anti-fraude bancaire. On te fournit \
-une transaction jugée statistiquement anormale ainsi que le motif technique du \
-déclenchement. Explique en UNE à DEUX phrases, en français clair et non alarmiste, \
-pourquoi cette transaction mérite une vérification. Ne réclame aucune information \
-supplémentaire, base-toi uniquement sur les données fournies."""
+def _expliquer_motif(raison: str) -> str:
+    """Traduit le motif technique d'une anomalie en phrase(s) explicative(s)."""
+    phrases: list[str] = []
+    if "montant inhabituel" in raison:
+        phrases.append("le montant est nettement supérieur à vos dépenses habituelles")
+    if "nocturne" in raison:
+        phrases.append("l'opération a eu lieu à une heure inhabituelle (nuit)")
+    if "IBAN externe" in raison:
+        phrases.append("il s'agit d'un virement vers un bénéficiaire externe non habituel")
+    if not phrases:
+        return "Cette transaction s'écarte de vos habitudes"
+    return " et ".join(phrases).capitalize()
 
 
 def expliquer_anomalies(anomalies: pd.DataFrame, limite: int = 10) -> list[str]:
     """
-    Demande au LLM d'expliquer chaque anomalie en langage naturel.
+    Génère une explication en langage naturel pour chaque anomalie détectée,
+    à partir du motif technique déjà calculé (`raison`) — sans appel LLM.
 
     Args:
         anomalies : sous-ensemble du DataFrame où `est_anomalie` est vrai.
-        limite    : nombre maximum d'anomalies expliquées (maîtrise du coût/temps).
+        limite    : nombre maximum d'anomalies expliquées.
 
     Returns:
         Une liste de chaînes Markdown, une par anomalie (préfixée date + libellé).
     """
-    # Import local : on ne charge le client LLM que si l'utilisateur demande
-    # explicitement les explications (évite d'exiger une clé API pour le reste).
-    from langchain_core.messages import HumanMessage, SystemMessage
-
-    from src.llm_client import obtenir_modele_chat
-
-    llm = obtenir_modele_chat(temperature=0.0, streaming=False)
     explications: list[str] = []
-
     for _, ligne in anomalies.head(limite).iterrows():
-        description = (
-            f"Date : {pd.to_datetime(ligne['date']).date()}\n"
-            f"Libellé : {ligne['libelle']}\n"
-            f"Catégorie : {ligne.get('categorie')}\n"
-            f"Montant : {ligne['montant']:.2f}€\n"
-            f"Motif technique : {ligne['raison']}"
-        )
-        messages = [
-            SystemMessage(content=PROMPT_SYSTEME_ANOMALIE),
-            HumanMessage(content=description),
-        ]
-        reponse = llm.invoke(messages)
         titre = f"**{pd.to_datetime(ligne['date']).date()} — {ligne['libelle']}**"
-        explications.append(f"{titre} : {reponse.content.strip()}")
-
+        explication = _expliquer_motif(ligne["raison"])
+        explications.append(f"{titre} : {explication}, ce qui justifie une vérification.")
     return explications
